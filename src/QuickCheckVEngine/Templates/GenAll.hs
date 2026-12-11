@@ -43,7 +43,10 @@ import QuickCheckVEngine.Templates.Utils.FP
 import QuickCheckVEngine.Templates.Utils.General
 
 genAll :: Template
-genAll = readParams $ \params -> random $ do
+genAll = genAllWithSCRs [28, 29, 30, 31]
+
+genAllWithSCRs :: [Integer] -> Template
+genAllWithSCRs specialRegs = readParams $ \params -> random $ do
   imm     <- bits 12
   csrIdx  <- csr (csrFilter params)
   src1    <- src
@@ -62,7 +65,7 @@ genAll = readParams $ \params -> random $ do
                           0x17,0x1f]
   uimm    <- bits 5
   offset  <- memOffset
-  srcScr  <- elements [28, 29, 30, 31]
+  srcScr  <- elements specialRegs
   let desc = archDesc params
   let insts = [[ (8, instUniform (rv32_i_arith src1 src2 dest imm longImm))
                , (8, instUniform (rv32_i_ctrl src1 src2 dest imm longImm))
